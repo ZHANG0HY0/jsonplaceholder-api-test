@@ -1,0 +1,51 @@
+name: API 自动化测试
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: "0 1 * * *"   # 每天 09:00（北京时间）巡检一次，及时发现公共接口漂移
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+
+      - name: 执行用例
+        run: pytest
+
+      - name: 安装 Allure 命令行
+        if: always()
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq default-jre-headless
+          curl -sSL -o allure.tgz https://github.com/allure-framework/allure2/releases/download/2.29.0/allure-2.29.0.tgz
+          tar -zxf allure.tgz
+          echo "$PWD/allure-2.29.0/bin" >> "$GITHUB_PATH"
+
+      - name: 生成 Allure 报告
+        if: always()
+        run: allure generate report/allure-results -o report/allure-report --clean
+
+      - name: 上传报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-test-report
+          path: report/
+          retention-days: 14
