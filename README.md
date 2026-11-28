@@ -1,5 +1,7 @@
 # JSONPlaceholder 接口自动化测试
 
+仓库地址：https://github.com/ZHANG0HY0/jsonplaceholder-api-test
+
 基于 **Pytest + Requests** 的接口自动化工程，被测对象为公开 REST 服务 `https://jsonplaceholder.typicode.com`。
 共 **37 条用例**，覆盖增删改查、过滤分页、异常边界、响应契约、响应时间五类场景，支持 Allure 报告与 GitHub Actions 每日巡检。
 
